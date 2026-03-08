@@ -34,22 +34,6 @@ SELECT EXISTS(
     WHERE role_name = $1
 );
 
--- name: GetRolePermissions :many
-SELECT p.id, p.name, p.description, p.resource
-FROM role_permissions rp
-JOIN permissions p ON rp.permission_id = p.id
-WHERE rp.role_name = $1
-ORDER BY p.name;
-
--- name: AssignPermissionToRole :exec
-INSERT INTO role_permissions (role_name, permission_id) 
-VALUES ($1, $2)
-ON CONFLICT (role_name, permission_id) DO NOTHING;
-
--- name: RemovePermissionFromRole :exec
-DELETE FROM role_permissions 
-WHERE role_name = $1 AND permission_id = $2;
-
 -- name: ListRolesWithPermissionCount :many
 SELECT r.name, r.description, COUNT(rp.permission_id) as permission_count
 FROM roles r
